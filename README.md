@@ -33,7 +33,7 @@ Widget definition used by the editor.
 - Settings:
   - **Period**: `1month` or `3month`
   - **Show As**: `pie` or `bar`
-- `url_type`: `local` (content is loaded from `app/`)
+- `app_type`: `local` (content is loaded from `app/`)
 
 ### `app/index.html`
 
