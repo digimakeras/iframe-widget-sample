@@ -1,0 +1,30 @@
+{
+  "provider": "sample-vendor",
+  "website": "https://example.com",
+  "logo": "https://example.com/logo.png",
+  "version": "0.1.0",
+  "widgets": [
+    {
+      "name": "CRM Sales",
+      "identifier": "sample-crm-sales",
+      "description": "Show CRM sales for the selected period as a pie or bar chart.",
+      "translations": {
+        "no": {
+          "name": "CRM-salg",
+          "description": "Vis CRM-salg for valgt periode som kake- eller stolpediagram."
+        }
+      },
+      "log": "",
+      "tags": ["CRM"],
+      "usedIn": ["layout", "content_block"],
+      "settings": {
+        "gridColumns": 2,
+        "gridRows": 2,
+        "contentPreviewWidth": 100
+      },
+      "private": false,
+      "cover_image": "images/crm-sales.png",
+      "images": ["images/crm-sales.png"]
+    }
+  ]
+}

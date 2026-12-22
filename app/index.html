@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CRM Sales</title>
+  <style>
+    :root {
+      --ink: #1c1915;
+      --paper: #f3eadb;
+      --panel: #fff8ee;
+      --line: #d8cbb6;
+      --muted: #6f6456;
+      --copper: #c46b2c;
+      --forest: #2f5d50;
+      --wine: #8c3a3a;
+      --gold: #c9a227;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Avenir Next", "Gill Sans", "Trebuchet MS", sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: stretch;
+    }
+
+    .board {
+      min-height: 100%;
+      padding: 22px 24px 20px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 16px;
+      background:
+        radial-gradient(circle at top right, rgba(196, 107, 44, 0.12), transparent 36%),
+        linear-gradient(180deg, #f7f0e4 0%, var(--paper) 100%);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+    }
+
+    .kicker {
+      margin: 0 0 4px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-size: 11px;
+      color: var(--copper);
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+
+    .meta {
+      text-align: right;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .meta strong {
+      display: block;
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 12px 14px;
+    }
+
+    .kpi span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .kpi b {
+      display: block;
+      margin-top: 4px;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      font-size: 26px;
+      font-weight: 600;
+    }
+
+    .chart-wrap {
+      display: grid;
+      grid-template-columns: minmax(180px, 1.1fr) minmax(160px, 0.9fr);
+      gap: 18px;
+      align-items: center;
+      min-height: 0;
+    }
+
+    .chart {
+      width: 100%;
+      height: min(52vh, 280px);
+    }
+
+    .legend {
+      display: grid;
+      gap: 10px;
+    }
+
+    .legend-row {
+      display: grid;
+      grid-template-columns: 12px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+    }
+
+    .legend-row em {
+      font-style: normal;
+      color: var(--muted);
+    }
+
+    .bars {
+      display: grid;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 72px;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .track {
+      height: 16px;
+      background: #eadfcd;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+    }
+
+    @media (max-width: 640px) {
+      .kpis,
+      .chart-wrap,
+      .bar-row {
+        grid-template-columns: 1fr;
+      }
+
+      header,
+      .meta {
+        text-align: left;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <header>
+      <div>
+        <p class="kicker">Sample CRM</p>
+        <h1>CRM sales</h1>
+      </div>
+      <div class="meta">
+        <strong id="period-label">Last 1 month</strong>
+        Closed revenue by source
+      </div>
+    </header>
+
+    <section class="kpis" aria-label="Sales totals">
+      <div class="kpi"><span>Revenue</span><b id="kpi-revenue">€0</b></div>
+      <div class="kpi"><span>Deals won</span><b id="kpi-deals">0</b></div>
+      <div class="kpi"><span>Win rate</span><b id="kpi-winrate">0%</b></div>
+    </section>
+
+    <section class="chart-wrap" id="chart-wrap"></section>
+  </main>
+
+  <script>
+    const COLORS = ["#c46b2c", "#2f5d50", "#8c3a3a", "#c9a227"];
+
+    const SALES = {
+      "1month": {
+        label: "Last 1 month",
+        deals: 48,
+        winRate: 31,
+        sources: [
+          { name: "New business", value: 86400 },
+          { name: "Renewals", value: 61200 },
+          { name: "Upsell", value: 33800 },
+          { name: "Services", value: 19600 }
+        ]
+      },
+      "3month": {
+        label: "Last 3 months",
+        deals: 139,
+        winRate: 34,
+        sources: [
+          { name: "New business", value: 248500 },
+          { name: "Renewals", value: 191200 },
+          { name: "Upsell", value: 97400 },
+          { name: "Services", value: 58300 }
+        ]
+      }
+    };
+
+    const state = {
+      period: "1month",
+      showAs: "pie"
+    };
+
+    function money(value) {
+      return new Intl.NumberFormat("en-IE", {
+        style: "currency",
+        currency: "EUR",
+        maximumFractionDigits: 0
+      }).format(value);
+    }
+
+    function readSettings(input) {
+      if (!input || typeof input !== "object") return;
+      const data = input.data && typeof input.data === "object" ? input.data : input;
+      if (data.period === "1month" || data.period === "3month") state.period = data.period;
+      if (data.showAs === "pie" || data.showAs === "bar") state.showAs = data.showAs;
+    }
+
+    function readFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      readSettings({
+        period: params.get("period"),
+        showAs: params.get("showAs")
+      });
+    }
+
+    function pieSvg(sources, total) {
+      const radius = 78;
+      const cx = 100;
+      const cy = 100;
+      let angle = -Math.PI / 2;
+      const slices = sources.map((source, index) => {
+        const slice = (source.value / total) * Math.PI * 2;
+        const start = angle;
+        const end = angle + slice;
+        angle = end;
+        const x1 = cx + radius * Math.cos(start);
+        const y1 = cy + radius * Math.sin(start);
+        const x2 = cx + radius * Math.cos(end);
+        const y2 = cy + radius * Math.sin(end);
+        const large = slice > Math.PI ? 1 : 0;
+        return `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 ${large} 1 ${x2} ${y2} Z" fill="${COLORS[index]}"></path>`;
+      }).join("");
+      return `<svg class="chart" viewBox="0 0 200 200" role="img" aria-label="CRM sales pie chart">${slices}<circle cx="${cx}" cy="${cy}" r="42" fill="#f7f0e4"></circle></svg>`;
+    }
+
+    function barsHtml(sources, total) {
+      const max = Math.max(...sources.map((source) => source.value));
+      return `<div class="bars">${sources.map((source, index) => {
+        const width = Math.round((source.value / max) * 100);
+        return `<div class="bar-row"><span>${source.name}</span><div class="track"><div class="fill" style="width:${width}%;background:${COLORS[index]}"></div></div><strong>${money(source.value)}</strong></div>`;
+      }).join("")}</div>`;
+    }
+
+    function legendHtml(sources, total) {
+      return `<div class="legend">${sources.map((source, index) => {
+        const share = Math.round((source.value / total) * 100);
+        return `<div class="legend-row"><span class="swatch" style="background:${COLORS[index]}"></span><span>${source.name}</span><em>${share}%</em></div>`;
+      }).join("")}</div>`;
+    }
+
+    function render() {
+      const dataset = SALES[state.period];
+      const total = dataset.sources.reduce((sum, source) => sum + source.value, 0);
+
+      document.getElementById("period-label").textContent = dataset.label;
+      document.getElementById("kpi-revenue").textContent = money(total);
+      document.getElementById("kpi-deals").textContent = String(dataset.deals);
+      document.getElementById("kpi-winrate").textContent = dataset.winRate + "%";
+
+      const wrap = document.getElementById("chart-wrap");
+      if (state.showAs === "bar") {
+        wrap.innerHTML = barsHtml(dataset.sources, total) + legendHtml(dataset.sources, total);
+      } else {
+        wrap.innerHTML = pieSvg(dataset.sources, total) + legendHtml(dataset.sources, total);
+      }
+    }
+
+    readFromUrl();
+    render();
+
+    window.addEventListener("message", (event) => {
+      readSettings(event.data);
+      render();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+[
+  {
+    "definition": {
+      "type": "sample-crm-sales",
+      "name": "CRM Sales",
+      "category": "basic",
+      "defaultData": {
+        "type": "sample-crm-sales",
+        "data": {
+          "period": "1month",
+          "showAs": "pie"
+        }
+      },
+      "settings": [
+        {
+          "name": "Period",
+          "settingComponent": "select",
+          "property": "period",
+          "parameters": {
+            "list": [
+              { "text": "1 month", "value": "1month" },
+              { "text": "3 month", "value": "3month" }
+            ]
+          }
+        },
+        {
+          "name": "Show As",
+          "settingComponent": "select",
+          "property": "showAs",
+          "parameters": {
+            "list": [
+              { "text": "Pie", "value": "pie" },
+              { "text": "Bar", "value": "bar" }
+            ]
+          }
+        }
+      ]
+    },
+    "url_type": "local",
+    "url": ""
+  }
+]
