@@ -48,3 +48,9 @@ The page uses `period` and `showAs` from the query string, or from a `postMessag
 ### `assets/crm-sales.jpg`
 
 Demo cover image for the CRM Sales widget.
+
+## Deployment
+
+- Put the package in a zip file, for example `iframe-widget-sample.zip`.
+- Upload it to [dev.digimaker.com](https://dev.digimaker.com).
+- We will test it and communicate with you to get it approved.
