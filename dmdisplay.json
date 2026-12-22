@@ -23,8 +23,8 @@
         "contentPreviewWidth": 100
       },
       "private": false,
-      "cover_image": "images/crm-sales.png",
-      "images": ["images/crm-sales.png"]
+      "cover_image": "crm-sales.jpg",
+      "images": ["crm-sales.jpg"]
     }
   ]
 }
